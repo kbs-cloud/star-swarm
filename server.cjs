@@ -434,6 +434,11 @@ app.get('/api/auth/callback', async (req, res) => {
 
     db.get('SELECT email FROM users WHERE email = ?', [email], (err, user) => {
       const finalizeLogin = () => {
+        const existingSessionId = req.cookies['session_id'];
+        if (existingSessionId) {
+          db.run('DELETE FROM sessions WHERE id = ?', [existingSessionId]);
+        }
+
         const sessionId = crypto.randomBytes(32).toString('hex');
         const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
         const csrfToken = req.cookies['csrf_token'] || crypto.randomBytes(24).toString('hex');
@@ -719,7 +724,11 @@ app.post('/api/logout', (req, res) => {
   if (sessionId) {
     db.run('DELETE FROM sessions WHERE id = ?', [sessionId]);
   }
-  res.clearCookie('session_id');
+  res.clearCookie('session_id', {
+    path: '/',
+    sameSite: 'lax',
+    secure: req.secure || req.headers['x-forwarded-proto'] === 'https'
+  });
   res.status(200).json({ success: true, message: 'Logged out successfully.' });
 });
 

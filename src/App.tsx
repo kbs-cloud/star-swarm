@@ -1,7 +1,7 @@
 import { PlayerSetup } from './types';
 import React, { useState, useRef, useEffect } from 'react';
 import { isPackagedMode, isCapacitorMode } from './utils/env';
-import { startSSOBackgroundCheck, redirectToSSO } from './shared/auth/sso-helper';
+import { startSSOBackgroundCheck, redirectToSSO, markLocalSignOut } from './shared/auth/sso-helper';
 import {
   GameState,
   StarSystem,
@@ -1698,26 +1698,11 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    const isPackaged = isPackagedMode();
     await logoutUser();
+    markLocalSignOut('starswarm');
     setCurrentUser(null);
     setSavedGames([]);
     clearUrlQuery();
-
-    if (!isPackaged) {
-      const authProto = window.location.protocol === 'https:' ? 'https:' : 'http:';
-      const getAuthServerUrl = () => {
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          const port = window.location.port;
-          if (port === '28002' || port === '29002') {
-            return 'http://localhost:28001';
-          }
-          return 'http://localhost:19001';
-        }
-        return `${authProto}//auth.kbs-cloud.com`;
-      };
-      window.location.href = `${getAuthServerUrl()}/api/auth/logout?redirect_uri=${encodeURIComponent(window.location.origin)}`;
-    }
   };
 
   const clearAuthInputs = () => {

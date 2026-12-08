@@ -22,6 +22,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: process.env.FRONTEND_PORT ? parseInt(process.env.FRONTEND_PORT, 10) : (process.env.PORT ? parseInt(process.env.PORT, 10) : 28002),
+    hmr: process.env.NODE_ENV === 'production' ? false : undefined,
     proxy: {
       '/api': {
         target: `http://127.0.0.1:${process.env.BACKEND_PORT || 29002}`,

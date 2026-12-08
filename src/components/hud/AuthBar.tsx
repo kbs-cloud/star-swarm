@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { UserAccount } from '../../game/auth';
 import { isPackagedMode } from '../../utils/env';
+import { KBSAccountMenu } from '../../shared/auth/KBSAccountMenu';
 
 function getHubUrl(): string {
   if (typeof window === 'undefined') return 'http://localhost:19000';
@@ -464,9 +465,6 @@ export const AuthBar: React.FC<AuthBarProps> = ({
             <div style={{ fontSize: '10px', color: 'var(--text-muted)', letterSpacing: '1px' }}>
               {isPackagedMode() ? 'OFFLINE COMMAND LINK' : 'COMMAND CODES ACTIVE'}
             </div>
-            <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--accent-cyan)' }}>
-              {currentUser.displayName || currentUser.email}
-            </div>
             <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }} className="telemetry">
               RECORD: {currentUser.stats.gamesWon}W - {currentUser.stats.gamesPlayed - currentUser.stats.gamesWon}L
             </div>
@@ -474,10 +472,17 @@ export const AuthBar: React.FC<AuthBarProps> = ({
           <button className="btn-sci-fi" style={{ padding: '6px 12px', fontSize: '11px' }} onClick={onNavigateSettings}>
             SETTINGS
           </button>
-          {(!isPackagedMode() || (currentUser && currentUser.email !== 'commander@local')) && (
-            <button className="btn-sci-fi btn-danger" style={{ padding: '6px 12px', fontSize: '11px' }} onClick={onLogout}>
-              LOG OUT
-            </button>
+          {(!isPackagedMode() || currentUser.email !== 'commander@local') ? (
+            <KBSAccountMenu
+              clientId="starswarm"
+              user={currentUser}
+              onLocalLogout={onLogout}
+              themeColor="#00f0ff"
+            />
+          ) : (
+            <span style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--accent-cyan)' }}>
+              {currentUser.displayName || currentUser.email}
+            </span>
           )}
         </div>
       ) : (

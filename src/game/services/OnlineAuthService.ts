@@ -1,3 +1,4 @@
+import { markLocalSignOut } from '../../shared/auth/sso-helper';
 import { IAuthService } from './IAuthService';
 import { UserAccount } from '../auth';
 import { apiFetch } from './apiFetch';
@@ -138,6 +139,7 @@ export class OnlineAuthService implements IAuthService {
     } catch (e) {
       console.error('Logout request failed:', e);
     }
+    markLocalSignOut('starswarm');
     this.currentUserCache = null;
     localStorage.removeItem('starswarm_session_id');
   }
